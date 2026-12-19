@@ -104,6 +104,13 @@
   const isProc = s => everything().some(i => i.number === s && i.section !== s);
   const scopeText = s => !s ? 'No study material yet' : isProc(s) ? `${procTitle(s)}\n${s}` : `${sectionName(s)}\n${s} (All)`;
 
+  // Cards hidden because they are memorized. Saved on this device.
+  const cardKey = c => `${c.number}|${c.question}`;
+  const hiddenSet = () => new Set(store.get('hidden', []));
+  const setHidden = (c, on) => { const h = hiddenSet(); on ? h.add(cardKey(c)) : h.delete(cardKey(c)); store.set('hidden', [...h]); };
+  const hiddenIn = s => { const h = hiddenSet(); return inScope(cards, s).filter(c => h.has(cardKey(c))); };
+  const unhideAll = s => { const back = new Set(hiddenIn(s).map(cardKey)); store.set('hidden', [...hiddenSet()].filter(k => !back.has(k))); };
+
   // ---------- Login ----------
   function login(mode = 'start', message = '', token) {
     const msg = el('p', { class: 'msg', role: 'alert', hidden: !message }, message);
@@ -182,6 +189,8 @@
         [...new Set(items.filter(i => i.section === s && i.number !== s).map(i => i.number))].map(n => row(n, `${n} ${procTitle(n)}`))]),
       el('h3', {}, 'Settings'),
       el('label', { class: 'row' }, 'Shuffle', el('input', { type: 'checkbox', checked: store.get('shuffle', false), onchange: e => store.set('shuffle', e.target.checked) })),
+      now && hiddenIn(now).length > 0 && el('button', { class: 'row', onclick: () => { unhideAll(now); menu('Hidden cards are back in the deck.'); } },
+        `Bring back hidden cards in ${now}`, el('small', {}, `${hiddenIn(now).length} hidden`)),
       el('button', { class: 'row', onclick: () => file.click() }, 'Add Excel files on this device'), file,
       imports.map(n => el('div', { class: 'row' }, el('span', { class: 'note' }, n), el('button', { class: 'textbtn', 'aria-label': `Remove ${n}`, onclick: async () => {
         await (await caches.open(IMPORTS)).delete('import/' + encodeURIComponent(n)); refresh(`Removed ${n}.`);
@@ -204,14 +213,18 @@
   // ---------- Flashcards ----------
   function flashcards(restart) {
     const s = scope(), mixed = store.get('shuffle', false), posKey = 'pos-' + s;
-    let deck = inScope(cards, s); if (mixed) deck = shuffle(deck);
+    const off = hiddenSet(), all = inScope(cards, s);
+    let deck = all.filter(c => !off.has(cardKey(c))); if (mixed) deck = shuffle(deck);
+    const allHidden = () => finish('Every card is hidden', 'You’ve hidden all the cards in this deck. Bring them back to review again.',
+      el('button', { class: 'solid', onclick: () => { unhideAll(s); flashcards(true); } }, 'Bring back hidden cards'));
+    if (!deck.length && all.length) return allHidden();
     if (!deck.length) return finish('No flashcards here yet', 'Pick another procedure from the menu, or add an Excel file of cards.');
-    let i = mixed || restart ? 0 : Math.min(store.get(posKey, 0), deck.length - 1), answer = false, busy = false;
+    let i = mixed || restart ? 0 : Math.min(store.get(posKey, 0), deck.length - 1), answer = false, busy = false, undo = null;
     const card = el('div', { class: 'card' });
     show(el('section', { class: 'study' }, card));
 
     function draw() {
-      const c = deck[i], text = answer ? c.answer : c.question, hidden = store.get('hideTitle', false);
+      const c = deck[i], text = answer ? c.answer : c.question;
       const lines = text.split('\n').length, size = text.length < 30 && lines < 3 ? 's' : text.length < 130 && lines < 5 ? 'm' : 'l';
       const face = el('div', { class: 'face', onclick: () => { if (!swiped) flip(); } }, el('div', { class: size + (lines > 2 ? ' list' : ''), 'aria-live': 'polite' }, text));
       let x = null, y, swiped = false;
@@ -220,14 +233,24 @@
         const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; move(dx < 0 ? 1 : -1); }
       });
-      card.replaceChildren(
+      card.replaceChildren(...[
         el('div', { class: 'bar' },
           el('div', { class: 'lead' }, backBtn(), answer && el('span', { 'aria-label': `Card ${i + 1} of ${deck.length}` }, String(i + 1))),
-          el('div', { class: 'title' }, !answer && !hidden ? `${c.title} ${c.number}`.trim() : ''),
-          answer ? el('span') : el('button', { class: 'hide', 'aria-label': hidden ? 'Show procedure name' : 'Hide procedure name',
-            onclick: () => { store.set('hideTitle', !hidden); draw(); } }, hidden ? 'Show' : 'Hide', el('span', {}, icon(hidden ? 'eye' : 'eyeOff', 24)))),
+          el('div', { class: 'title' }, answer ? '' : `${c.title} ${c.number}`.trim()),
+          el('button', { class: 'hide', 'aria-label': 'Hide this card', onclick: hide }, 'Hide', el('span', {}, icon('eyeOff', 24)))),
+        undo && el('p', { class: 'undo', role: 'status' }, 'Card hidden.', el('button', { class: 'textbtn', onclick: () => {
+          setHidden(undo.card, false); deck.splice(undo.at, 0, undo.card); i = undo.at; undo = null; answer = false; draw(); } }, 'Undo')),
         face,
-        el('div', { class: 'foot' }, el('button', { onclick: flip }, 'Flip'), el('button', { class: 'next', onclick: () => move(1) }, 'next')));
+        el('div', { class: 'foot' }, el('button', { onclick: flip }, 'Flip'),
+          el('button', { class: 'next', disabled: i === 0, onclick: () => move(-1) }, 'previous'), el('button', { class: 'next', onclick: () => move(1) }, 'next'))].filter(Boolean));
+    }
+    function hide() {
+      if (busy) return;
+      undo = { card: deck[i], at: i }; setHidden(deck[i], true); deck.splice(i, 1); answer = false;
+      if (!deck.length) return allHidden();
+      if (i >= deck.length) i = deck.length - 1;
+      if (!mixed) store.set(posKey, i);
+      draw();
     }
     async function flip() {
       if (busy) return; busy = true;
@@ -241,7 +264,7 @@
       if (busy || i + d < 0) return;
       if (i + d >= deck.length) { if (!mixed) store.set(posKey, 0);
         return finish('Deck finished', `You went through ${deck.length} card${deck.length > 1 ? 's' : ''}.`, el('button', { class: 'solid', onclick: () => flashcards(true) }, 'Go again')); }
-      i += d; answer = false; if (!mixed) store.set(posKey, i); draw();
+      i += d; answer = false; undo = null; if (!mixed) store.set(posKey, i); draw();
     }
     keys = e => { if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1);
       else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); flip(); } };

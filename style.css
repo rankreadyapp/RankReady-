@@ -113,3 +113,5 @@ dialog::backdrop { background: #0007; }
   .home-top { padding-top: 8px; } .scope { margin-top: -40px; padding: 0 56px; font-size: 18px; line-height: 1.4; } .quote { padding: 4px; } .quote p { font-size: 22px; line-height: 1.35; } .quote cite { margin-top: 6px; font-size: 17px; }
   .face .s { font-size: 36px; } .face .m { font-size: 24px; } .face .l { font-size: 19px; }
 }
+.foot { padding: 0 5%; } .foot button { text-align: center; }
+.undo { flex: none; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 16px; color: #55514D; }
