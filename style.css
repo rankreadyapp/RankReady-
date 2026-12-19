@@ -1,0 +1,115 @@
+/* Open Sans, SIL Open Font License 1.1 (openfontlicense.org) */
+@font-face { font-family: "Open Sans"; src: url(opensans.woff) format("woff"); font-weight: 300 800; font-display: swap; }
+:root {
+  --orange: #E4562C; --deep: #C8431C; --gold: #F3B33A; --dark: #222223;
+  --ink: #262626; --paper: #FCFCFC; --link: #2F6690;
+  --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--orange); overscroll-behavior: none; }
+body { font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink); -webkit-text-size-adjust: 100%; }
+#app { height: 100vh; height: 100dvh; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #1B6FC2; outline-offset: 3px; }
+[hidden] { display: none !important; }
+svg { display: block; }
+
+/* ---------- Login ---------- */
+.login { min-height: 100%; height: 100%; overflow-y: auto; color: #FFF6EC; text-align: center;
+  background: #D9431B url(skyline.jpg) center bottom / cover no-repeat; }
+.login-in { width: min(78vw, 400px); margin: 0 auto; padding: max(calc(var(--top) + 24px), 13.5vh) 0 calc(var(--bottom) + 24px); }
+.login h1 { margin: 0 -6vw; font-size: clamp(44px, 13vw, 68px); line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+.login .tag { margin: 8px -8vw 0; font-size: clamp(12px, 3.55vw, 18px); letter-spacing: .05em; font-weight: 600; text-transform: uppercase; }
+.login .stack { margin-top: clamp(28px, 6vh, 60px); display: grid; gap: 12px; }
+.pill { width: 100%; min-height: 58px; border-radius: 40px; font-size: 22px; font-weight: 700; box-shadow: 0 3px 8px #7a1f0055; }
+.pill.white { background: #fff; color: #DB5510; }
+.pill.line { background: #E8560C; color: #fff; border: 3px solid #FFF3E6; }
+.pill:disabled { opacity: .65; }
+.login label { display: block; text-align: left; font-size: 15px; font-weight: 600; }
+.login input { display: block; width: 100%; height: 52px; margin-top: 5px; padding: 0 18px; border: 0; border-radius: 14px;
+  background: #fff; color: var(--ink); font-size: 17px; font-weight: 400; }
+.msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: #3A1208; color: #fff; font-size: 15px; line-height: 1.4; }
+.textbtn { min-height: 44px; padding: 0 12px; text-decoration: underline; text-underline-offset: 3px; font-size: 16px; font-weight: 600; }
+.login .textbtn { color: #fff; background: #5A1C0CCC; border-radius: 22px; padding: 0 20px; margin: 0 4px; }
+@media (min-aspect-ratio: 1/1) { .login { background-position: center 42%; } }
+
+/* ---------- Home ---------- */
+.home { height: 100%; display: flex; flex-direction: column; background: var(--orange); color: #fff; text-align: center; }
+.home-top { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+  padding: calc(var(--top) + 14px) calc(var(--right) + 20px) 20px calc(var(--left) + 20px); }
+.burger { width: 48px; height: 48px; flex: none; display: grid; place-items: center; margin-left: -6px; }
+.scope { font-size: clamp(20px, 5.4vw, 30px); line-height: 1.6; margin: 0; font-weight: 400; }
+.scope button { display: block; width: 100%; min-height: 44px; white-space: pre-line; }
+.quote { margin: auto; padding: 16px 8px 40px; max-width: 620px; }
+.quote p { margin: 0; font-size: clamp(24px, 6.5vw, 38px); line-height: 1.5; text-wrap: balance; }
+.quote cite { display: block; margin-top: 16px; font-style: normal; font-size: clamp(19px, 5vw, 28px); }
+.home-bar { flex: none; min-height: 22.8%; background: var(--dark); display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
+  padding: 24px calc(var(--right) + 24px) calc(var(--bottom) + 24px) calc(var(--left) + 24px); }
+.home-bar button { flex: 1; max-width: 340px; min-height: 56px; border-radius: 8px; font-size: 20px; font-weight: 500; color: #111; background: #fff; }
+.home-bar .gold { background: var(--gold); }
+
+/* ---------- Menu ---------- */
+dialog { border: 0; padding: 0; margin: 0; width: min(88vw, 380px); height: 100dvh; max-height: none; max-width: none;
+  background: var(--paper); color: var(--ink); overflow-y: auto; }
+dialog::backdrop { background: #0007; }
+.menu { padding: calc(var(--top) + 14px) 20px calc(var(--bottom) + 28px) calc(var(--left) + 20px); }
+.menu header { display: flex; justify-content: space-between; align-items: center; }
+.menu h2 { font-size: 24px; margin: 0; }
+.menu h3 { font-size: 17px; margin: 26px 0 4px; }
+.menu .x { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -10px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0;
+  border-bottom: 1px solid #E2E0DD; text-align: left; font-size: 17px; line-height: 1.35; }
+.row small { color: #625E5A; font-size: 14px; white-space: nowrap; }
+.row[aria-current=true] { font-weight: 700; color: #B23A12; }
+.row input { width: 24px; height: 24px; accent-color: var(--orange); }
+.note { font-size: 15px; line-height: 1.5; color: #55514D; margin: 8px 0; overflow-wrap: anywhere; }
+.note.bad { color: #A32A0B; }
+
+/* ---------- Flashcards and questions ---------- */
+.study { height: 100%; display: flex; flex-direction: column; background: var(--paper); border-top: var(--top) solid var(--orange);
+  padding: 0 calc(var(--right) + 16px) calc(var(--bottom) + 12px) calc(var(--left) + 10px); overflow: hidden; }
+.bar { flex: none; display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; min-height: 64px; }
+.bar .title { text-align: center; font-size: 17px; line-height: 1.3; }
+.bar .lead { display: flex; align-items: center; font-size: 24px; }
+.back { width: 44px; height: 44px; display: grid; place-items: center; }
+.hide { justify-self: end; display: flex; align-items: center; gap: 8px; min-height: 44px; color: #0B5394; font-size: 16px; }
+.hide span { display: grid; place-items: center; width: 42px; height: 32px; border: 1.5px solid #A9A9A9; border-radius: 6px; color: var(--ink); }
+.face { flex: 1; min-height: 0; display: flex; overflow-y: auto; padding: 8px 10px; cursor: pointer; -webkit-overflow-scrolling: touch; }
+.face div { margin: auto; max-width: 860px; text-align: center; white-space: pre-line; overflow-wrap: anywhere; font-weight: 700; line-height: 1.35; }
+.face .s { font-size: clamp(30px, 8vw, 52px); } .face .m { font-size: clamp(23px, 5.6vw, 34px); }
+.face .l { font-size: clamp(19px, 4.6vw, 26px); font-weight: 600; line-height: 1.5; }
+.face .list { text-align: left; }
+.foot { flex: none; display: flex; justify-content: space-between; padding: 0 8% 0 calc(8% - 4px); }
+.foot button { min-width: 72px; min-height: 56px; font-size: 22px; }
+.foot button:first-child { text-align: left; } .foot button:last-child { text-align: right; }
+.foot .next { color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+.foot .next:disabled { visibility: hidden; }
+.card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.quiz { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 16px; }
+.quiz > div { max-width: 720px; margin: 0 auto; }
+.quiz h1 { font-size: clamp(20px, 5.2vw, 28px); line-height: 1.4; margin: 4px 0 20px; white-space: pre-line; overflow-wrap: anywhere; }
+.opt { display: flex; gap: 12px; width: 100%; min-height: 54px; margin-bottom: 10px; padding: 13px 14px; border: 1.5px solid #BDB9B5; border-radius: 10px;
+  background: #fff; color: var(--ink); text-align: left; font-size: 17px; line-height: 1.45; }
+.opt b { flex: none; } .opt em { margin-left: auto; font-style: normal; font-weight: 700; flex: none; }
+.opt.right { border-color: #1E7A3C; background: #E7F5EB; } .opt.right em { color: #17642F; }
+.opt.wrong { border-color: #B3261E; background: #FCEBE9; } .opt.wrong em { color: #9B1C15; }
+.why { font-size: 17px; line-height: 1.5; white-space: pre-line; }
+.done { margin: auto; text-align: center; padding: 20px; max-width: 460px; }
+.done h1 { font-size: 30px; margin: 0 0 10px; } .done p { font-size: 18px; line-height: 1.5; margin: 0 0 24px; }
+.solid { display: block; width: 100%; min-height: 54px; border-radius: 10px; margin-bottom: 12px; font-size: 19px; font-weight: 600; background: var(--gold); color: #111; }
+.solid.dark { background: var(--dark); color: #fff; }
+.center { height: 100%; display: grid; place-items: center; color: #fff; font-size: 18px; }
+
+@media (min-width: 700px) {
+  .bar { grid-template-columns: 150px 1fr 150px; min-height: 84px; }
+  .bar .title { font-size: 22px; } .hide { font-size: 20px; } .hide span { width: 60px; height: 40px; }
+}
+@media (max-height: 480px) {
+  .login-in { padding-top: calc(var(--top) + 14px); } .login h1 { font-size: 40px; } .login .stack { margin-top: 14px; }
+  .pill { min-height: 48px; } .bar { min-height: 52px; } .home-bar { padding-top: 14px; padding-bottom: calc(var(--bottom) + 14px); min-height: 0; }
+  .home-top { padding-top: 8px; } .scope { margin-top: -40px; padding: 0 56px; font-size: 18px; line-height: 1.4; } .quote { padding: 4px; } .quote p { font-size: 22px; line-height: 1.35; } .quote cite { margin-top: 6px; font-size: 17px; }
+  .face .s { font-size: 36px; } .face .m { font-size: 24px; } .face .l { font-size: 19px; }
+}
