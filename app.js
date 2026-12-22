@@ -49,7 +49,7 @@
       number = number.replace(/-(\d)(?!\d)/, '-0$1');   // 202-9 and 202-09 are the same procedure
       const item = {
         number, section: number.includes('-') ? number.split('-')[0] : secNo || 'Other', sectionName: section.replace(/^\W*\d*\W*/, ''),
-        title: r.title || fileTitle, question: r.question
+        title: r.title || (cfg.procedures || {})[number] || fileTitle, question: r.question
       };
       const options = ['a', 'b', 'c', 'd', 'e'].filter(k => r[k]).map(k => ({ key: k.toUpperCase(), text: r[k] }));
       if (options.length > 1) {
@@ -236,7 +236,7 @@
       card.replaceChildren(...[
         el('div', { class: 'bar' },
           el('div', { class: 'lead' }, backBtn(), answer && el('span', { 'aria-label': `Card ${i + 1} of ${deck.length}` }, String(i + 1))),
-          el('div', { class: 'title' }, answer ? '' : `${c.title} ${c.number}`.trim()),
+          el('div', { class: 'title' }, !answer && [el('div', {}, c.number), c.title && el('div', { class: 'name' }, c.title)]),
           el('button', { class: 'hide', 'aria-label': 'Hide this card', onclick: hide }, 'Hide', el('span', {}, icon('eyeOff', 24)))),
         undo && el('p', { class: 'undo', role: 'status' }, 'Card hidden.', el('button', { class: 'textbtn', onclick: () => {
           setHidden(undo.card, false); deck.splice(undo.at, 0, undo.card); i = undo.at; undo = null; answer = false; draw(); } }, 'Undo')),
@@ -284,7 +284,7 @@
           el('button', { class: 'solid', onclick: () => quiz(only) }, 'Go again'));
       } }, i + 1 < deck.length ? 'next' : 'finish');
       show(el('section', { class: 'study' },
-        el('div', { class: 'bar' }, backBtn(), el('div', { class: 'title' }, `${q.title} ${q.number}`.trim()),
+        el('div', { class: 'bar' }, backBtn(), el('div', { class: 'title' }, el('div', {}, q.number), q.title && el('div', { class: 'name' }, q.title)),
           el('div', { class: 'title' }, `${i + 1} of ${deck.length}`)),
         el('div', { class: 'quiz' }, el('div', {}, el('h1', {}, q.question),
           q.options.map(o => {

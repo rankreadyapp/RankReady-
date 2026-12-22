@@ -12,6 +12,13 @@ window.RANKREADY = {
     '202': 'Duties and Responsibilities'
   },
 
+  // Procedure names, shown under the number on each card.
+  // Add one line per procedure: 'number': 'NAME',
+  procedures: {
+    '202-18': 'DESK OFFICER',
+    '305-14': 'MOURNING BANDS'
+  },
+
   // Home screen quotes. Put **stars** around bold words.
   // With more than one, the app shows a different one each day.
   quotes: [
