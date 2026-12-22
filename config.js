@@ -9,7 +9,9 @@ window.RANKREADY = {
 
   // Names shown for each Patrol Guide section.
   sections: {
-    '202': 'Duties and Responsibilities'
+    '202': 'Duties and Responsibilities',
+    '304': 'General Regulations',
+    '305': 'Uniforms and Equipment'
   },
 
   // Procedure names, shown under the number on each card.
