@@ -44,12 +44,12 @@
     for (const r of rows) {
       if (!r.question) continue;
       const section = r.section || '', proc = r['procedure number'] || r.procedure || '';
-      const full = proc.match(/(\d+)-(\d+[A-Za-z]?)/), secNo = (section.match(/\d{3}/) || [])[0] || (m && m[1]);
+      const full = proc.match(/(\d+)-(\d+[A-Za-z]?)/) || section.match(/\b(\d{3})-(\d+[A-Za-z]?)\b/), secNo = (section.match(/\d{3}/) || [])[0] || (m && m[1]);
       let number = full ? full[0] : secNo && /^\d+[A-Za-z]?$/.test(proc) ? `${secNo}-${proc}` : m ? `${m[1]}-${m[2]}` : proc || 'Other';
       number = number.replace(/-(\d)(?!\d)/, '-0$1');   // 202-9 and 202-09 are the same procedure
       const item = {
-        number, section: number.includes('-') ? number.split('-')[0] : secNo || 'Other', sectionName: section.replace(/^\W*\d*\W*/, ''),
-        title: r.title || (cfg.procedures || {})[number] || fileTitle, question: r.question
+        number, section: number.includes('-') ? number.split('-')[0] : secNo || 'Other', sectionName: /[A-Za-z]/.test(section) ? section.replace(/^[\s\d\W_]+/, '') : '',
+        title: r['procedure name'] || r.title || r.name || (cfg.procedures || {})[number] || fileTitle, question: r.question
       };
       const options = ['a', 'b', 'c', 'd', 'e'].filter(k => r[k]).map(k => ({ key: k.toUpperCase(), text: r[k] }));
       if (options.length > 1) {
@@ -99,10 +99,10 @@
     const s = store.get('scope'), items = everything();
     return s && inScope(items, s).length ? s : items[0]?.section;
   }
-  const sectionName = s => cfg.sections[s] || everything().find(i => i.section === s && i.sectionName)?.sectionName || 'Section';
-  const procTitle = n => everything().find(i => i.number === n && i.title)?.title || 'Procedure';
+  const sectionName = s => cfg.sections[s] || everything().find(i => i.section === s && i.sectionName)?.sectionName || '';
+  const procTitle = n => everything().find(i => i.number === n && i.title)?.title || '';
   const isProc = s => everything().some(i => i.number === s && i.section !== s);
-  const scopeText = s => !s ? 'No study material yet' : isProc(s) ? `${procTitle(s)}\n${s}` : `${sectionName(s)}\n${s} (All)`;
+  const scopeText = s => !s ? 'No study material yet' : isProc(s) ? [procTitle(s) || sectionName(s.split('-')[0]), s].filter(Boolean).join('\n') : [sectionName(s), `${s} (All)`].filter(Boolean).join('\n');
 
   // Cards hidden because they are memorized. Saved on this device.
   const cardKey = c => `${c.number}|${c.question}`;
@@ -185,8 +185,8 @@
       el('header', {}, el('h2', {}, 'Choose what to study'), el('button', { class: 'x', 'aria-label': 'Close menu', onclick: () => dlg.close() }, icon('close'))),
       note && el('p', { class: 'note', role: 'status' }, note),
       [...new Set(items.map(i => i.section))].map(s => [
-        el('h3', {}, `${s} ${sectionName(s)}`), row(s, `${s} (All)`),
-        [...new Set(items.filter(i => i.section === s && i.number !== s).map(i => i.number))].map(n => row(n, `${n} ${procTitle(n)}`))]),
+        el('h3', {}, `${s} ${sectionName(s)}`.trim()), row(s, `${s} (All)`),
+        [...new Set(items.filter(i => i.section === s && i.number !== s).map(i => i.number))].map(n => row(n, `${n} ${procTitle(n)}`.trim()))]),
       el('h3', {}, 'Settings'),
       el('label', { class: 'row' }, 'Shuffle', el('input', { type: 'checkbox', checked: store.get('shuffle', false), onchange: e => store.set('shuffle', e.target.checked) })),
       now && hiddenIn(now).length > 0 && el('button', { class: 'row', onclick: () => { unhideAll(now); menu('Hidden cards are back in the deck.'); } },
