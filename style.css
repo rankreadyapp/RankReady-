@@ -115,3 +115,7 @@ dialog::backdrop { background: #0007; }
 }
 .foot { padding: 0 5%; } .foot button { text-align: center; }
 .undo { flex: none; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 16px; color: #55514D; }
+.bar .name { font-size: .82em; font-weight: 600; letter-spacing: .02em; color: #55514D; }
+.burger { position: relative; z-index: 1; }
+.home-bar { justify-content: center; }
+.home-bar .start { max-width: 420px; min-height: 64px; padding: 10px 16px; font-size: 21px; font-weight: 600; line-height: 1.3; }

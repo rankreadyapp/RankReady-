@@ -21,6 +21,9 @@ window.RANKREADY = {
     '305-14': 'MOURNING BANDS'
   },
 
+  // Words on the home screen's start button.
+  startButton: 'Ready to start Angelica 💪💪',
+
   // Home screen quotes. Put **stars** around bold words.
   // With more than one, the app shows a different one each day.
   quotes: [

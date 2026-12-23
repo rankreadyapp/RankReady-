@@ -160,8 +160,7 @@
         el('h1', { class: 'scope' }, el('button', { onclick: open }, scopeText(scope()))),
         el('div', { class: 'quote' }, quote, el('cite', {}, '-Rank Ready'))),
       el('div', { class: 'home-bar' },
-        el('button', { onclick: () => go('#cards') }, 'Flashcards'),
-        el('button', { class: 'gold', onclick: () => go('#questions') }, 'Questions'))));
+        el('button', { class: 'start', onclick: () => go('#cards') }, cfg.startButton || 'Flashcards'))));
   }
 
   function menu(note = '') {
