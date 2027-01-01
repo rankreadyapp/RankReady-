@@ -183,9 +183,13 @@
     dlg.append(el('div', { class: 'menu' },
       el('header', {}, el('h2', {}, 'Choose what to study'), el('button', { class: 'x', 'aria-label': 'Close menu', onclick: () => dlg.close() }, icon('close'))),
       note && el('p', { class: 'note', role: 'status' }, note),
-      [...new Set(items.map(i => i.section))].map(s => [
-        el('h3', {}, `${s} ${sectionName(s)}`.trim()), row(s, `${s} (All)`),
-        [...new Set(items.filter(i => i.section === s && i.number !== s).map(i => i.number))].map(n => row(n, `${n} ${procTitle(n)}`.trim()))]),
+      [...new Set(items.map(i => i.section))].map(s => {
+        const here = now === s || (now || '').split('-')[0] === s;
+        const procs = [...new Set(items.filter(i => i.section === s && i.number !== s).map(i => i.number))];
+        return el('details', { class: 'sec', open: here },
+          el('summary', {}, el('span', {}, `${s} ${sectionName(s)}`.trim()), el('small', {}, `${procs.length} procedure${procs.length === 1 ? '' : 's'}`)),
+          row(s, `${s} (All)`), procs.map(n => row(n, `${n} ${procTitle(n)}`.trim())));
+      }),
       el('h3', {}, 'Settings'),
       el('label', { class: 'row' }, 'Shuffle', el('input', { type: 'checkbox', checked: store.get('shuffle', false), onchange: e => store.set('shuffle', e.target.checked) })),
       now && hiddenIn(now).length > 0 && el('button', { class: 'row', onclick: () => { unhideAll(now); menu('Hidden cards are back in the deck.'); } },
